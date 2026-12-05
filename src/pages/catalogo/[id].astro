@@ -1,0 +1,174 @@
+---
+// catalogo/[id].astro
+// UNA plantilla que genera UNA pagina por ciudad: /catalogo/cali, /catalogo/bogota...
+import Layout from "../../layouts/Layout.astro";
+import Etiqueta from "../../components/ui/Etiqueta.astro";
+import { obtenerCiudades } from "../../services/api.js";
+
+// getStaticPaths le dice a Astro QUE paginas construir. Se ejecuta en el build.
+export async function getStaticPaths() {
+  const ciudades = await obtenerCiudades();
+  return ciudades.map((ciudad) => ({
+    params: { id: ciudad.id },
+    props: { ciudad },
+  }));
+}
+
+const { ciudad } = Astro.props;
+const { nombre, departamento, region, nivelLluvia, aqi, calidadAire, dias } = ciudad;
+const base = import.meta.env.BASE_URL;
+const etiquetasDia = ["Hoy", "Manana", "Pasado manana"];
+---
+
+<Layout
+  titulo={`${nombre} — ClimaCampus`}
+  descripcion={`Pronostico de ${nombre}, ${departamento}: probabilidad de lluvia, temperatura y calidad del aire.`}
+  activo="catalogo"
+>
+  <div class="contenedor detalle">
+    <a class="detalle__volver" href={`${base}catalogo`}>
+      <span aria-hidden="true">‹</span> Volver al catalogo
+    </a>
+
+    <section class="detalle__cabecera">
+      <p class="rotulo">{region}</p>
+      <div class="detalle__titulo">
+        <h1>{nombre}</h1>
+        <button class="detalle__guardar" type="button" aria-pressed="false" data-id={ciudad.id}>
+          <span class="detalle__icono" aria-hidden="true">♡</span> <span class="detalle__texto">Guardar</span>
+        </button>
+      </div>
+      <div class="detalle__etiquetas">
+        <Etiqueta tono="marca">Lluvia {nivelLluvia.toLowerCase()} hoy</Etiqueta>
+        <Etiqueta>{departamento}</Etiqueta>
+        <Etiqueta>
+          Aire: {calidadAire.toLowerCase()}{aqi !== null ? ` (AQI ${aqi})` : ""}
+        </Etiqueta>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-pronostico">
+      <h2 id="titulo-pronostico">Pronostico</h2>
+      <ul class="dias">
+        {dias.map((dia, i) => {
+          const nivel = dia.lluvia >= 60 ? "alta" : dia.lluvia >= 30 ? "media" : "baja";
+          return (
+            <li class={`dia dia--${nivel}`}>
+              <p class="dia__nombre">{etiquetasDia[i] ?? dia.fecha}</p>
+              <p class="dia__lluvia">{dia.lluvia}%</p>
+              <p class="dia__leyenda">probabilidad de lluvia</p>
+              <p class="dia__dato">{dia.tmin}° / {dia.tmax}°C</p>
+              <p class="dia__dato">Viento hasta {dia.viento} km/h</p>
+            </li>
+          );
+        })}
+      </ul>
+      {aqi === null && <p class="detalle__aviso">No hay dato de calidad del aire para esta ciudad en este momento.</p>}
+      <p class="detalle__fuente">
+        Datos de <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>, tomados al
+        publicar el sitio.
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const boton = document.querySelector<HTMLButtonElement>(".detalle__guardar")!;
+  const id = boton.dataset.id ?? "";
+
+  function pintar(guardada: boolean) {
+    boton.setAttribute("aria-pressed", String(guardada));
+    boton.querySelector(".detalle__texto")!.textContent = guardada ? "Guardada" : "Guardar";
+    boton.querySelector(".detalle__icono")!.textContent = guardada ? "♥" : "♡";
+  }
+
+  pintar(leerFavoritos().includes(id));
+  boton.addEventListener("click", () => pintar(alternarFavorito(id)));
+</script>
+
+<style>
+  .detalle {
+    display: grid;
+    gap: var(--esp-4);
+  }
+  .detalle__volver {
+    justify-self: start;
+    color: var(--color-texto);
+    font-weight: 600;
+  }
+  .detalle__cabecera {
+    padding: var(--esp-4);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+  }
+  .detalle__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-3);
+  }
+  .detalle__titulo h1 {
+    margin: 0;
+  }
+  .detalle__guardar {
+    min-height: 44px;
+    padding: 0 var(--esp-4);
+    font: inherit;
+    font-weight: 600;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-pildora);
+    cursor: pointer;
+  }
+  .detalle__guardar[aria-pressed="true"] {
+    color: #c2185b;
+    border-color: #c2185b;
+  }
+  .detalle__etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+  }
+  .dias {
+    display: grid;
+    gap: var(--esp-3);
+    list-style: none;
+    margin: 0 0 var(--esp-3);
+    padding: 0;
+  }
+  @media (min-width: 768px) {
+    .dias {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .dia {
+    padding: var(--esp-4);
+    border-radius: var(--radio-m);
+    border: 1px solid var(--color-borde);
+  }
+  .dia--baja { background: var(--lluvia-baja-fondo); color: var(--lluvia-baja-texto); }
+  .dia--media { background: var(--lluvia-media-fondo); color: var(--lluvia-media-texto); }
+  .dia--alta { background: var(--lluvia-alta-fondo); color: var(--lluvia-alta-texto); }
+  .dia p { margin: 0; }
+  .dia__nombre { font-weight: 700; }
+  .dia__lluvia {
+    font-family: var(--fuente);
+    font-size: var(--texto-xxl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .dia__leyenda { font-size: var(--texto-s); margin-bottom: var(--esp-2) !important; }
+  .dia__dato { font-size: var(--texto-s); }
+  .detalle__aviso,
+  .detalle__fuente {
+    font-size: var(--texto-s);
+    color: var(--color-texto);
+  }
+  .detalle__fuente a { color: var(--color-texto); }
+</style>

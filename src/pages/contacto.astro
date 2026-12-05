@@ -1,0 +1,203 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Boton from "../components/ui/Boton.astro";
+---
+
+<Layout
+  titulo="Contacto — ClimaCampus"
+  descripcion="Sugiere una ciudad o reporta un dato que no te cuadra."
+  activo="contacto"
+>
+  <section class="contenedor contacto">
+    <p class="rotulo">Contacto</p>
+    <h1>Escribenos</h1>
+    <p class="entrada">Cuentanos que ciudad te falta o que dato no te cuadra. Leemos todos los mensajes.</p>
+
+    <form class="formulario" id="formulario" novalidate>
+      <p class="formulario__nota">Todos los campos son obligatorios.</p>
+
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" type="text" autocomplete="name" aria-describedby="nombre-error" />
+        <p class="campo__error" id="nombre-error"></p>
+      </div>
+
+      <div class="campo">
+        <label for="correo">Correo</label>
+        <input id="correo" name="correo" type="email" autocomplete="email" aria-describedby="correo-error" />
+        <p class="campo__error" id="correo-error"></p>
+      </div>
+
+      <div class="campo">
+        <label for="tipo">Que quieres hacer</label>
+        <select id="tipo" name="tipo" aria-describedby="tipo-error">
+          <option value="">Elige una opcion</option>
+          <option value="ciudad">Sugerir una ciudad</option>
+          <option value="dato">Reportar un dato incorrecto</option>
+          <option value="otro">Otra cosa</option>
+        </select>
+        <p class="campo__error" id="tipo-error"></p>
+      </div>
+
+      <div class="campo">
+        <label for="mensaje">Mensaje</label>
+        <textarea id="mensaje" name="mensaje" rows="5" aria-describedby="mensaje-ayuda mensaje-error"></textarea>
+        <p class="campo__ayuda" id="mensaje-ayuda">Minimo 20 caracteres. Llevas <span id="contador">0</span>.</p>
+        <p class="campo__error" id="mensaje-error"></p>
+      </div>
+
+      <Boton tipo="submit" tamano="grande">Enviar mensaje</Boton>
+    </form>
+
+    <div class="exito" id="exito" role="status" tabindex="-1" hidden>
+      <h2>Gracias, <span id="exito-nombre"></span></h2>
+      <p>Recibimos tu mensaje. Si hace falta, te escribimos al correo que dejaste.</p>
+      <Boton variante="secundario" id="otra">Enviar otro</Boton>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>("#formulario")!;
+  const exito = document.querySelector<HTMLDivElement>("#exito")!;
+  const mensaje = document.querySelector<HTMLTextAreaElement>("#mensaje")!;
+  const contador = document.querySelector<HTMLSpanElement>("#contador")!;
+
+  type Datos = Record<string, string>;
+  const reglas: Record<string, (valor: string) => string> = {
+    nombre: (v) => (v.length < 2 ? "Escribe tu nombre (minimo 2 letras)." : ""),
+    correo: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "" : "Escribe un correo valido, como ana@correo.com."),
+    tipo: (v) => (v ? "" : "Elige que quieres hacer."),
+    mensaje: (v) => (v.length < 20 ? `El mensaje necesita al menos 20 caracteres (llevas ${v.length}).` : ""),
+  };
+
+  function marcar(nombre: string, error: string) {
+    const campo = formulario.elements.namedItem(nombre) as HTMLElement;
+    const texto = document.querySelector<HTMLParagraphElement>(`#${nombre}-error`)!;
+    texto.textContent = error;
+    campo.setAttribute("aria-invalid", String(error !== ""));
+  }
+
+  function validar(datos: Datos) {
+    const conError: string[] = [];
+    for (const nombre of Object.keys(reglas)) {
+      const error = reglas[nombre](datos[nombre] ?? "");
+      marcar(nombre, error);
+      if (error) conError.push(nombre);
+    }
+    return conError;
+  }
+
+  function leer(): Datos {
+    const datos: Datos = {};
+    new FormData(formulario).forEach((valor, nombre) => {
+      datos[nombre] = String(valor).trim();
+    });
+    return datos;
+  }
+
+  formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const datos = leer();
+    const conError = validar(datos);
+    if (conError.length > 0) {
+      (formulario.elements.namedItem(conError[0]) as HTMLElement).focus();
+      return;
+    }
+    document.querySelector("#exito-nombre")!.textContent = datos.nombre;
+    formulario.reset();
+    contador.textContent = "0";
+    formulario.hidden = true;
+    exito.hidden = false;
+    exito.focus();
+  });
+
+  formulario.addEventListener("input", (evento) => {
+    const campo = evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    if (campo === mensaje) contador.textContent = String(mensaje.value.trim().length);
+    if (campo.getAttribute("aria-invalid") === "true") {
+      marcar(campo.name, reglas[campo.name](campo.value.trim()));
+    }
+  });
+
+  document.querySelector("#otra")!.addEventListener("click", () => {
+    exito.hidden = true;
+    formulario.hidden = false;
+    document.querySelector<HTMLInputElement>("#nombre")!.focus();
+  });
+</script>
+
+<style>
+  .contacto {
+    max-width: 44rem;
+  }
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+  .formulario,
+  .exito {
+    margin-top: var(--esp-5);
+    padding: var(--esp-5) var(--esp-4);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+  }
+  .formulario {
+    display: grid;
+    gap: var(--esp-4);
+  }
+  .formulario__nota {
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: var(--texto-s);
+  }
+  .campo {
+    display: grid;
+    gap: var(--esp-1);
+  }
+  .campo label {
+    font-weight: 600;
+  }
+  .campo input,
+  .campo select,
+  .campo textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-s);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font: inherit;
+  }
+  .campo textarea {
+    resize: vertical;
+  }
+  .campo [aria-invalid="true"] {
+    border: 2px solid var(--color-error);
+    background: var(--color-error-suave);
+  }
+  .campo__ayuda {
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: var(--texto-s);
+  }
+  .campo__error {
+    margin: 0;
+    color: var(--color-error);
+    font-size: var(--texto-s);
+    font-weight: 600;
+  }
+  .campo__error:empty {
+    display: none;
+  }
+  .exito {
+    border-color: var(--color-exito);
+    background: var(--color-exito-suave);
+  }
+  .exito h2 {
+    margin-top: 0;
+    color: var(--color-exito);
+  }
+</style>

@@ -1,0 +1,22 @@
+// ciudades.js
+export const CIUDADES = [
+  { id: "cali", nombre: "Cali", departamento: "Valle del Cauca", region: "Pacifica", lat: 3.4516, lon: -76.532 },
+  { id: "bogota", nombre: "Bogota", departamento: "Cundinamarca", region: "Andina", lat: 4.711, lon: -74.0721 },
+  { id: "medellin", nombre: "Medellin", departamento: "Antioquia", region: "Andina", lat: 6.2442, lon: -75.5812 },
+  { id: "barranquilla", nombre: "Barranquilla", departamento: "Atlantico", region: "Caribe", lat: 10.9685, lon: -74.7813 },
+  { id: "cartagena", nombre: "Cartagena", departamento: "Bolivar", region: "Caribe", lat: 10.391, lon: -75.4794 },
+  { id: "santa-marta", nombre: "Santa Marta", departamento: "Magdalena", region: "Caribe", lat: 11.2408, lon: -74.199 },
+  { id: "bucaramanga", nombre: "Bucaramanga", departamento: "Santander", region: "Andina", lat: 7.1254, lon: -73.1198 },
+  { id: "cucuta", nombre: "Cucuta", departamento: "Norte de Santander", region: "Andina", lat: 7.8939, lon: -72.5078 },
+  { id: "pereira", nombre: "Pereira", departamento: "Risaralda", region: "Andina", lat: 4.8133, lon: -75.6961 },
+  { id: "manizales", nombre: "Manizales", departamento: "Caldas", region: "Andina", lat: 5.0703, lon: -75.5138 },
+  { id: "ibague", nombre: "Ibague", departamento: "Tolima", region: "Andina", lat: 4.4389, lon: -75.2322 },
+  { id: "pasto", nombre: "Pasto", departamento: "Narino", region: "Andina", lat: 1.2136, lon: -77.2811 },
+  { id: "popayan", nombre: "Popayan", departamento: "Cauca", region: "Pacifica", lat: 2.4448, lon: -76.6147 },
+  { id: "buenaventura", nombre: "Buenaventura", departamento: "Valle del Cauca", region: "Pacifica", lat: 3.8801, lon: -77.0312 },
+  { id: "quibdo", nombre: "Quibdo", departamento: "Choco", region: "Pacifica", lat: 5.6947, lon: -76.6611 },
+  { id: "villavicencio", nombre: "Villavicencio", departamento: "Meta", region: "Orinoquia", lat: 4.142, lon: -73.6266 },
+  { id: "yopal", nombre: "Yopal", departamento: "Casanare", region: "Orinoquia", lat: 5.3378, lon: -72.3959 },
+  { id: "leticia", nombre: "Leticia", departamento: "Amazonas", region: "Amazonia", lat: -4.2153, lon: -69.9406 },
+  { id: "florencia", nombre: "Florencia", departamento: "Caqueta", region: "Amazonia", lat: 1.6144, lon: -75.6062 },
+];

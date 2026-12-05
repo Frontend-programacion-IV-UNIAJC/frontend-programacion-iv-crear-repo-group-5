@@ -1,0 +1,162 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  titulo="Acerca de — ClimaCampus"
+  descripcion="Que problema resuelve ClimaCampus, para quien se construyo y de donde salen sus datos."
+  activo="acerca-de"
+>
+  <div class="contenedor">
+    <div class="disposicion">
+      <article class="texto">
+        <p class="rotulo">Acerca de</p>
+        <h1>Por que existe ClimaCampus</h1>
+
+        <h2>El problema</h2>
+        <p>
+          Salir en temporada de lluvia sin saber si va a llover obliga a
+          arriesgarse: o se carga el impermeable, que ocupa mucho espacio, o se
+          corre el riesgo de mojarse y perder tiempo y dinero.
+        </p>
+
+        <h2>Para quien es</h2>
+        <p>
+          Para Ramiro, de 24 años, que sale a trabajar todos los dias y consulta
+          el clima la noche anterior y otra vez en la manana. Quiere cosas
+          simples y directas. Y para don Jorge, de 54, que lo usa de forma
+          parecida y necesita leer sin esfuerzo.
+        </p>
+        <p>
+          De ellos salieron las decisiones principales: un porcentaje de lluvia
+          grande con un color que se entiende de un vistazo, y primero el dia de
+          hoy y luego el de manana.
+        </p>
+
+        <h2>Decisiones de diseño</h2>
+        <ul class="lista">
+          <li>El color de cada tarjeta dice que tan probable es la lluvia: verde, amarillo o azul.</li>
+          <li>Diseño minimalista, con colores frios y fondo blanco, sin saturar de informacion.</li>
+          <li>Sin publicidad y sin registro: lo que se guarda queda en el navegador.</li>
+          <li>Si un dato llega incompleto, como la calidad del aire, se muestra un aviso.</li>
+          <li>Cada pantalla con datos esta pensada en sus cuatro estados: cargando, con datos, vacia y con error.</li>
+        </ul>
+
+        <h2>Creditos</h2>
+        <p>
+          Los datos del clima y de la calidad del aire provienen de
+          <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>, una API
+          publica y gratuita. Usar datos de terceros sin darles credito es una
+          falta, no un olvido.
+        </p>
+      </article>
+
+      <aside class="ficha">
+        <h2 class="ficha__titulo">Ficha tecnica</h2>
+        <dl class="ficha__lista">
+          <div>
+            <dt>Generador</dt>
+            <dd>Astro, sitio estatico</dd>
+          </div>
+          <div>
+            <dt>Estilos</dt>
+            <dd>CSS propio, con variables y alcance por componente</dd>
+          </div>
+          <div>
+            <dt>Datos</dt>
+            <dd>Open-Meteo (pronostico y calidad del aire)</dd>
+          </div>
+          <div>
+            <dt>Publicacion</dt>
+            <dd>GitHub Pages, desde la rama gh-pages</dd>
+          </div>
+          <div>
+            <dt>JavaScript</dt>
+            <dd>Solo donde hay interaccion</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .disposicion {
+    display: grid;
+    gap: var(--esp-5);
+  }
+  @media (min-width: 900px) {
+    .disposicion {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: var(--esp-6);
+      align-items: start;
+    }
+  }
+  .texto {
+    max-width: var(--ancho-lectura);
+  }
+  .texto h2 {
+    margin-top: var(--esp-5);
+  }
+  .texto p {
+    color: var(--color-texto);
+  }
+  .lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+  }
+  .lista li {
+    display: flex;
+    gap: var(--esp-2);
+    align-items: baseline;
+  }
+  .lista li::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radio-pildora);
+    background: var(--color-marca);
+    flex-shrink: 0;
+  }
+  .ficha {
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+    padding: var(--esp-4);
+  }
+  @media (min-width: 900px) {
+    .ficha {
+      position: sticky;
+      top: 7.5rem;
+    }
+  }
+  .ficha__titulo {
+    font-size: var(--texto-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: var(--fuente-texto);
+    font-weight: 700;
+    color: var(--color-texto-tenue);
+    margin: 0 0 var(--esp-3);
+  }
+  .ficha__lista {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+  }
+  .ficha__lista dt {
+    font-size: var(--texto-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-texto-tenue);
+    margin-bottom: 2px;
+  }
+  .ficha__lista dd {
+    margin: 0;
+  }
+</style>

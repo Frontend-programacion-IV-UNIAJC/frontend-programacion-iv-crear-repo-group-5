@@ -4,36 +4,160 @@ import Filtros from "../components/catalogo/Filtros.astro";
 import BarraDeBusqueda from "../components/catalogo/BarraDeBusqueda.astro";
 import CardGrid from "../components/catalogo/CardGrid.astro";
 import Paginacion from "../components/catalogo/Paginacion.astro";
-import { recetas, categorias, dificultades } from "../data/datos-de-prueba.js";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
+import { obtenerCiudades } from "../services/api.js";
+
+const ciudades = await obtenerCiudades();
+
+const regiones = [...new Set(ciudades.map((c) => c.region))].sort();
+const niveles = ["Baja", "Media", "Alta"].filter((n) => ciudades.some((c) => c.nivelLluvia === n));
+
+const POR_PAGINA = 6;
+const paginas = Math.ceil(ciudades.length / POR_PAGINA);
 ---
 
 <Layout
   titulo="Catalogo — ClimaCampus"
-  descripcion="Sobre ClimaCampus."
+  descripcion="Probabilidad de lluvia y calidad del aire de las principales ciudades de Colombia."
   activo="catalogo"
 >
   <div class="contenedor">
     <p class="rotulo">Catalogo</p>
-    <h1>Que tal está el clima?</h1>
+    <h1>¿Como esta el clima hoy?</h1>
     <p class="entrada">
-      Filtra por categoria o por dificultad. Cada ficha indica cuanto tarda de
-      verdad, no cuanto dura el video.
+      Busca tu ciudad o filtra por region y por probabilidad de lluvia. El color de
+      cada tarjeta te dice de un vistazo si necesitas el impermeable.
     </p>
 
     <div class="catalogo">
-      <Filtros categorias={categorias} dificultades={dificultades} />
+      <Filtros regiones={regiones} niveles={niveles} />
 
       <div class="catalogo__resultados">
         <BarraDeBusqueda />
         <p class="catalogo__conteo" role="status">
-          <strong>{recetas.length}</strong> recetas encontradas
+          <strong id="conteo-numero">{ciudades.length}</strong>{" "}
+          <span id="conteo-texto">ciudades encontradas</span>
         </p>
-        <CardGrid recetas={recetas} />
-        <Paginacion actual={1} total={3} />
+        <h2 class="solo-lectores">Ciudades</h2>
+        <CardGrid ciudades={ciudades} mostrar={POR_PAGINA} />
+        <div id="sin-resultados" hidden>
+          <Estado
+            tipo="vacio"
+            titulo="No encontramos ciudades con ese filtro"
+            mensaje="Prueba con menos filtros o busca por otro nombre o departamento."
+          >
+            <Boton id="limpiar">Ver todas las ciudades</Boton>
+          </Estado>
+        </div>
+        <Paginacion actual={1} total={paginas} />
       </div>
     </div>
   </div>
 </Layout>
+
+<script>
+
+  const POR_PAGINA = 6;
+
+  const campo = document.querySelector<HTMLInputElement>("#buscar")!;
+  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
+  const items = [...document.querySelectorAll<HTMLLIElement>(".rejilla > li")];
+  const conteoNumero = document.querySelector<HTMLElement>("#conteo-numero")!;
+  const conteoTexto = document.querySelector<HTMLElement>("#conteo-texto")!;
+  const sinResultados = document.querySelector<HTMLElement>("#sin-resultados")!;
+  const limpiar = document.querySelector<HTMLButtonElement>("#limpiar")!;
+  const paginacion = document.querySelector<HTMLElement>(".paginacion")!;
+  const numeros = paginacion.querySelectorAll<HTMLButtonElement>("[data-pagina]");
+  const anterior = paginacion.querySelector<HTMLButtonElement>('[data-ir="anterior"]')!;
+  const siguiente = paginacion.querySelector<HTMLButtonElement>('[data-ir="siguiente"]')!;
+  const resultados = document.querySelector<HTMLElement>(".catalogo__resultados")!;
+
+  const estado = {
+    texto: "",
+    region: "Todas",
+    lluvia: "Todas",
+    pagina: 1,
+  };
+
+  function normalizar(texto: string) {
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  function cumple(item: HTMLLIElement) {
+    const { buscar = "", region, lluvia } = item.dataset;
+    const porTexto = buscar.includes(estado.texto);
+    const porRegion = estado.region === "Todas" || region === estado.region;
+    const porLluvia = estado.lluvia === "Todas" || lluvia === estado.lluvia;
+    return porTexto && porRegion && porLluvia;
+  }
+
+  function mostrar() {
+    const encontrados = items.filter(cumple);
+    const totalPaginas = Math.max(1, Math.ceil(encontrados.length / POR_PAGINA));
+    if (estado.pagina > totalPaginas) estado.pagina = totalPaginas;
+
+    const desde = (estado.pagina - 1) * POR_PAGINA;
+    const visibles = encontrados.slice(desde, desde + POR_PAGINA);
+    items.forEach((item) => {
+      item.hidden = !visibles.includes(item);
+    });
+
+    conteoNumero.textContent = String(encontrados.length);
+    conteoTexto.textContent = encontrados.length === 1 ? "ciudad encontrada" : "ciudades encontradas";
+    sinResultados.hidden = encontrados.length > 0;
+
+    paginacion.hidden = totalPaginas === 1;
+    numeros.forEach((boton) => {
+      const n = Number(boton.dataset.pagina);
+      boton.parentElement!.hidden = n > totalPaginas; // el <li> que lo contiene
+      if (n === estado.pagina) boton.setAttribute("aria-current", "page");
+      else boton.removeAttribute("aria-current");
+    });
+    anterior.disabled = estado.pagina === 1;
+    siguiente.disabled = estado.pagina === totalPaginas;
+  }
+
+  campo.addEventListener("input", () => {
+    estado.texto = normalizar(campo.value);
+    estado.pagina = 1;
+    mostrar();
+  });
+
+  botonesFiltro.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      const grupo = boton.dataset.grupo as "region" | "lluvia";
+      const valor = boton.dataset.valor ?? "Todas";
+      estado[grupo] = valor;
+      estado.pagina = 1;
+
+      document.querySelectorAll(`.filtro[data-grupo="${grupo}"]`).forEach((b) => {
+        b.setAttribute("aria-pressed", String(b === boton));
+      });
+      mostrar();
+    });
+  });
+
+  paginacion.addEventListener("click", (evento) => {
+    const boton = (evento.target as HTMLElement).closest("button");
+    if (!boton || boton.disabled) return;
+    if (boton.dataset.pagina) estado.pagina = Number(boton.dataset.pagina);
+    if (boton.dataset.ir === "anterior") estado.pagina -= 1;
+    if (boton.dataset.ir === "siguiente") estado.pagina += 1;
+    mostrar();
+    resultados.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  limpiar.addEventListener("click", () => {
+    campo.value = "";
+    Object.assign(estado, { texto: "", region: "Todas", lluvia: "Todas", pagina: 1 });
+    botonesFiltro.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valor === "Todas")));
+    mostrar();
+    campo.focus();
+  });
+
+  mostrar();
+</script>
 
 <style>
   .entrada {
@@ -41,14 +165,12 @@ import { recetas, categorias, dificultades } from "../data/datos-de-prueba.js";
     color: var(--color-texto-suave);
   }
 
-  /* Celular: filtros arriba y resultados debajo (una sola columna) */
   .catalogo {
     display: grid;
     gap: var(--esp-4);
     margin-top: var(--esp-5);
   }
 
-  /* Escritorio: barra lateral de 240 px y el resto para las tarjetas */
   @media (min-width: 900px) {
     .catalogo {
       grid-template-columns: 240px 1fr;
@@ -58,7 +180,8 @@ import { recetas, categorias, dificultades } from "../data/datos-de-prueba.js";
   }
 
   .catalogo__resultados {
-    min-width: 0; /* un hijo de Grid no se encoge por debajo de su contenido sin esto */
+    min-width: 0; 
+    scroll-margin-top: 8rem; 
   }
 
   .catalogo__conteo {

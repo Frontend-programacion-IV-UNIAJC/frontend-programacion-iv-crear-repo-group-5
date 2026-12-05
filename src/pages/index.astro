@@ -1,6 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Boton from "../components/ui/Boton.astro";
+import { obtenerCiudades } from "../services/api.js";
+const ciudades = await obtenerCiudades();
+const conLluvia = ciudades.filter((c) => c.nivelLluvia === "Alta").length;
 const base = import.meta.env.BASE_URL;
 ---
 <Layout
@@ -9,7 +12,7 @@ descripcion="Informacion del clima en cualquier momento, en cualquier lugar, sin
 activo="inicio"
 ancho="ancho"
 >
-<!-- ============ Portada ============ -->
+
 <section class="portada">
 <div class="contenedor portada__interior">
 <div class="portada__texto">
@@ -25,15 +28,15 @@ Clima aleatorio.
 </Boton>
 </div>
 <ul class="portada__datos">
-<li><strong>6</strong> Clima de prueba</li>
-<li><strong>15 min</strong> la mas rapida</li>
-<li><strong>5</strong> ingredientes de media</li>
+<li><strong>{ciudades.length}</strong> ciudades</li>
+<li><strong>{conLluvia}</strong> con lluvia alta hoy</li>
+<li><strong>3</strong> dias de pronostico</li>
 </ul>
 </div>
 <div class="portada__medio">
 <img
 src={`${base}img/portada.jpg`}
-alt="Ilustracion de un plato servido sobre una mesa"
+alt="Ilustracion del clima"
 width="640"
 height="480"
 fetchpriority="high"
@@ -42,7 +45,6 @@ fetchpriority="high"
 </div>
 </section>
 <!-- ============ Destacadas ============ -->
-<!-- Las tarjetas llegan en la clase 5 con Card y CardGrid. -->
 <section class="contenedor seccion">
 <div class="seccion__encabezado">
 <div>
