@@ -1,0 +1,93 @@
+---
+// Filtros.astro
+// Una fila desplazable en el celular; una barra lateral en escritori
+interface Props {
+  regiones?: string[];
+  niveles?: string[];
+}
+const { regiones = [], niveles = [] } = Astro.props;
+---
+<aside class="filtros" aria-label="Filtros del catalogo">
+  <div class="filtros__grupo">
+    <p class="filtros__titulo">Region</p>
+    <ul class="filtros__lista">
+      <li><button class="filtro" type="button" data-grupo="region" data-valor="Todas" aria-pressed="true">Todas</button></li>
+      {regiones.map((r) => (
+        <li><button class="filtro" type="button" data-grupo="region" data-valor={r} aria-pressed="false">{r}</button></li>
+      ))}
+    </ul>
+  </div>
+  <div class="filtros__grupo">
+    <p class="filtros__titulo">Probabilidad de lluvia</p>
+    <ul class="filtros__lista">
+      <li><button class="filtro" type="button" data-grupo="lluvia" data-valor="Todas" aria-pressed="true">Todas</button></li>
+      {niveles.map((n) => (
+        <li><button class="filtro" type="button" data-grupo="lluvia" data-valor={n} aria-pressed="false">{n}</button></li>
+      ))}
+    </ul>
+  </div>
+</aside>
+
+<style>
+  .filtros {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    min-width: 0; 
+  }
+  .filtros__titulo {
+    margin: 0 0 var(--esp-2);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-texto);
+  }
+
+  .filtros__lista {
+    display: flex;
+    gap: var(--esp-2);
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--esp-1);
+    overflow-x: auto;
+  }
+  .filtro {
+    min-height: 40px;
+    padding: 0 var(--esp-3);
+    font: inherit;
+    font-size: var(--texto-s);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-texto-suave);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-pildora);
+    cursor: pointer;
+  }
+  .filtro:hover {
+    border-color: var(--color-marca);
+    color: var(--color-marca-oscuro);
+  }
+  .filtro[aria-pressed="true"] {
+    background: var(--color-texto);
+    border-color: var(--color-texto);
+    color: #ffffff;
+  }
+
+  @media (min-width: 900px) {
+    .filtros {
+      gap: var(--esp-5);
+      padding: var(--esp-4);
+      background: var(--color-fondo);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-m);
+    }
+    .filtros__lista {
+      flex-direction: column;
+      align-items: flex-start;
+      overflow: visible;
+      padding: 0;
+    }
+  }
+</style>
