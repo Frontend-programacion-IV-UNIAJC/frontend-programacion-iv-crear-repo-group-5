@@ -1,0 +1,22 @@
+---
+// 404.astro
+// GitHub Pages muestra esta pagina cuando la direccion no existe.
+import Layout from "../layouts/Layout.astro";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout titulo="Pagina no encontrada — ClimaCampus" descripcion="Esta pagina no existe." activo="">
+  <div class="contenedor">
+    <h1 class="solo-lectores">Pagina no encontrada</h1>
+    <Estado
+      tipo="vacio"
+      titulo="Esta pagina no existe"
+      mensaje="Puede que la direccion este mal escrita o que la ciudad ya no este en el catalogo."
+    >
+      <Boton href={`${base}catalogo`}>Ir al catalogo</Boton>
+    </Estado>
+  </div>
+</Layout>

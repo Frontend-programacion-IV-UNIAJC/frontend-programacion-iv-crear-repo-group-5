@@ -5,6 +5,7 @@ import Estado from "../components/ui/Estado.astro";
 import Boton from "../components/ui/Boton.astro";
 import { obtenerCiudades } from "../services/api.js";
 
+
 const ciudades = await obtenerCiudades();
 const base = import.meta.env.BASE_URL;
 ---
@@ -20,9 +21,10 @@ const base = import.meta.env.BASE_URL;
     <p class="entrada">Lo que guardes aqui queda en este navegador. No necesitas crear una cuenta.</p>
 
     <p class="favoritos__conteo" role="status" id="favoritos-conteo"></p>
+    <h2 class="solo-lectores">Ciudades guardadas</h2>
     <CardGrid ciudades={ciudades} mostrar={0} />
 
-    <div id="sin-favoritos" hidden>
+    <div id="sin-favoritos">
       <Estado
         tipo="vacio"
         titulo="Todavia no guardas ciudades"

@@ -1,0 +1,82 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+import Esqueleto from "../components/ui/Esqueleto.astro";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
+import { obtenerCiudades } from "../services/api.js";
+
+const ciudades = await obtenerCiudades();
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Los cuatro estados — ClimaCampus"
+  descripcion="Referencia de interfaz: cargando, con datos, vacio y error."
+  activo="catalogo"
+>
+  <div class="contenedor">
+    <p class="rotulo">Referencia de interfaz</p>
+    <h1>Los cuatro estados</h1>
+    <p class="entrada">
+      Toda pantalla que muestra datos existe en cuatro versiones: cargando, con
+      datos, vacia y con error. Aqui estan las cuatro.
+    </p>
+
+    <section class="bloque">
+      <h2>1. Cargando</h2>
+      <p class="bloque__ayuda">Bloques con la forma de la tarjeta que va a llegar.</p>
+      <Esqueleto cantidad={3} />
+    </section>
+
+    <section class="bloque">
+      <h2>2. Con datos</h2>
+      <p class="bloque__ayuda">Las tres primeras ciudades del catalogo.</p>
+      <CardGrid ciudades={ciudades.slice(0, 3)} />
+    </section>
+
+    <section class="bloque">
+      <h2>3. Vacio</h2>
+      <p class="bloque__ayuda">Dice que paso y ofrece una salida.</p>
+      <Estado
+        tipo="vacio"
+        titulo="No encontramos ciudades con ese filtro"
+        mensaje="Prueba con menos filtros o busca por otro nombre o departamento."
+      >
+        <Boton href={`${base}catalogo`}>Ver todas las ciudades</Boton>
+      </Estado>
+    </section>
+
+    <section class="bloque">
+      <h2>4. Error</h2>
+      <p class="bloque__ayuda">En espanol y sin codigos. La persona no tiene la culpa de que la red falle.</p>
+      <Estado
+        tipo="error"
+        titulo="No pudimos cargar el pronostico"
+        mensaje="Puede ser tu conexion o el servicio del clima. Vuelve a intentarlo en unos segundos."
+      >
+        <Boton href={`${base}catalogo`}>Reintentar</Boton>
+      </Estado>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+  .bloque {
+    padding-top: var(--esp-5);
+    margin-top: var(--esp-5);
+    border-top: 1px solid var(--color-borde);
+  }
+  .bloque h2 {
+    margin-bottom: var(--esp-1);
+  }
+  .bloque__ayuda {
+    margin: 0 0 var(--esp-4);
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+</style>

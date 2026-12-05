@@ -19,10 +19,10 @@
 
 
     /* color estado */
-    --color-error:#f4df8d;
-    --color-error-suave:#f4df8d;
-    --color-exito:#f4df8d;
-    --color-exito-suave:#f4df8d;
+    --color-error:#b3261e;
+    --color-error-suave:#fdecea;
+    --color-exito:#1b6e3c;
+    --color-exito-suave:#e6f4ea;
 
     /* tipografia */
     --fuente: "Iowan Old Style" , "Palatino Linotype" , Palatino, Georgia, serif;
