@@ -1,32 +1,42 @@
 ---
-//CardGrid .astro
-//rejilla de tarjetas
+// CardGrid.astro
+// Rejilla de tarjetas. Una sola linea de Grid reemplaza tres media queries.
+// Props:
+//   ciudades  la lista que se dibuja
+//   mostrar   cuantas se ven al cargar (las demas quedan con hidden y el JavaScript las muestra)
+import Card from "./Card.astro";
+import type { Ciudad } from "../../services/api.js";
 
-import  Card  from "./Card.astro";
+interface Props {
+  ciudades: Ciudad[];
+  mostrar?: number; 
+}
+const { ciudades, mostrar = ciudades.length } = Astro.props;
 
-const {recetas} = Astro.props;
-
+const normalizar = (texto: string) =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 ---
-
-
-
 <ul class="rejilla">
-    {recetas.map((receta) => (
-        <li>
-            <Card receta={receta} />
-        </li>
-        ))}
+  {ciudades.map((ciudad, i) => (
+    <li
+      hidden={i >= mostrar}
+      data-id={ciudad.id}
+      data-region={ciudad.region}
+      data-lluvia={ciudad.nivelLluvia}
+      data-buscar={normalizar([ciudad.nombre, ciudad.departamento, ciudad.region].join(" "))}
+    >
+      <Card ciudad={ciudad} />
+    </li>
+  ))}
 </ul>
 
 <style>
-
-    .rejilla{
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: var(--esp-4);
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--esp-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
 </style>
