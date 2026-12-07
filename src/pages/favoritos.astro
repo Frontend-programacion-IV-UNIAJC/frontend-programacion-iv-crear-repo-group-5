@@ -1,0 +1,86 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
+import { obtenerCiudades } from "../services/api.js";
+
+
+const ciudades = await obtenerCiudades();
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Favoritos — ClimaCampus"
+  descripcion="Las ciudades que guardaste para consultar su clima rapido."
+  activo="favoritos"
+>
+  <section class="contenedor">
+    <p class="rotulo">Favoritos</p>
+    <h1>Tus ciudades guardadas</h1>
+    <p class="entrada">Lo que guardes aqui queda en este navegador. No necesitas crear una cuenta.</p>
+
+    <p class="favoritos__conteo" role="status" id="favoritos-conteo"></p>
+    <h2 class="solo-lectores">Ciudades guardadas</h2>
+    <CardGrid ciudades={ciudades} mostrar={0} />
+
+    <div id="sin-favoritos">
+      <Estado
+        tipo="vacio"
+        titulo="Todavia no guardas ciudades"
+        mensaje="Toca el corazon de una ciudad en el catalogo y aparecera aqui."
+      >
+        <Boton href={`${base}catalogo`}>Ir al catalogo</Boton>
+      </Estado>
+    </div>
+
+    <noscript>
+      <p class="favoritos__aviso">Para ver tus favoritos, activa JavaScript en tu navegador.</p>
+    </noscript>
+  </section>
+</Layout>
+
+<script>
+  import { leerFavoritos } from "../scripts/favoritos.js";
+
+  const items = [...document.querySelectorAll<HTMLLIElement>(".rejilla > li")];
+  const conteo = document.querySelector<HTMLElement>("#favoritos-conteo")!;
+  const sinFavoritos = document.querySelector<HTMLElement>("#sin-favoritos")!;
+
+  function mostrar() {
+    const ids = leerFavoritos();
+    items.forEach((item) => {
+      item.hidden = !ids.includes(item.dataset.id ?? "");
+    });
+
+    const visibles = items.filter((item) => !item.hidden).length;
+    conteo.textContent = visibles === 1 ? "1 ciudad guardada" : `${visibles} ciudades guardadas`;
+    conteo.hidden = visibles === 0;
+    sinFavoritos.hidden = visibles > 0;
+  }
+
+  mostrar();
+
+  document.addEventListener("favoritos:cambio", mostrar);
+</script>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+  .favoritos__conteo {
+    margin: var(--esp-4) 0 var(--esp-3);
+    font-size: var(--texto-s);
+    font-weight: 600;
+    color: var(--color-texto);
+  }
+  .favoritos__aviso {
+    margin-top: var(--esp-5);
+    padding: var(--esp-5) var(--esp-4);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    color: var(--color-texto);
+    text-align: center;
+  }
+</style>

@@ -99,7 +99,6 @@ a:hover{
         }
 }
 
-/* visible para los lectores de pantalla */
 .solo-lectores{
     position: absolute;
     width: 1px;
@@ -112,7 +111,6 @@ a:hover{
     border: 0;
 }
 
-/* enlace para saltar al contenido, el primero que recibe el foco */
 .saltar{
     position: absolute;
     left: var(--esp-3);
@@ -139,4 +137,9 @@ a:hover{
     font-weight: 700;
     color: var(--color-marca);
     margin: 0 0 var(--esp-2);
+}
+
+
+[hidden] {
+    display: none !important;
 }
